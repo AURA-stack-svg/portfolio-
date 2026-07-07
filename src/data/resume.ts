@@ -320,9 +320,8 @@ Title: ${PROFILE.title}
 Location: ${PROFILE.location}
 Contact: ${PROFILE.email} · ${PROFILE.phone}
 Summary: ${PROFILE.summary}
-
-Education: ${EDUCATION.degree} at ${EDUCATION.school} (${EDUCATION.period}). Score: ${EDUCATION.score}.
-
+Education:
+${EDUCATIONS.map((e) => `- ${e.degree} at ${e.school} (${e.period}). Score: ${e.score}.`).join("\n")}
 Experience:
 ${EXPERIENCES.map(
   (e) =>
@@ -331,7 +330,7 @@ ${EXPERIENCES.map(
 
 Projects:
 ${PROJECTS.map(
-  (p) => `- ${p.title} [${p.category}] — ${p.blurb} Stack: ${p.stack.join(", ")}.`,
+  (p) => `- ${p.title} [${p.category}] — ${p.blurb} Stack: ${p.stack.join(", ")}. Github: ${p.github}`,
 ).join("\n")}
 
 Skills:
