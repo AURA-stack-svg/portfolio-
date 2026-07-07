@@ -196,8 +196,8 @@ const About = () => {
               </div>
               <div className="intro-grid-item">
                 <span className="intro-label fluid-text">Languages</span>
-                <span className="intro-value fluid-text">English, Marathi</span>
-                <span className="intro-sub fluid-text">Hindi, Telugu</span>
+                <span className="intro-value fluid-text">{PROFILE.spokenLanguages[0]}, {PROFILE.spokenLanguages[1]}</span>
+                <span className="intro-sub fluid-text">{PROFILE.spokenLanguages[2]}, {PROFILE.spokenLanguages[3]}</span>
               </div>
             </div>
           </div>

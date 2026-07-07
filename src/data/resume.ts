@@ -11,6 +11,7 @@ export const PROFILE = {
   summary:
     "Computer Science undergraduate with a strong foundation in building scalable software solutions spanning AI web applications, mobile platforms, and ERP systems. Experienced across full-stack development and machine learning engineering through industry projects. Focused on translating complex technical challenges into clean, impactful products.",
   status: "open to internships & collabs",
+  spokenLanguages: ["English", "Marathi", "Hindi", "Telugu"],
 };
 
 export const ACHIEVEMENTS = [
@@ -319,6 +320,7 @@ Name: ${PROFILE.name}
 Title: ${PROFILE.title}
 Location: ${PROFILE.location}
 Contact: ${PROFILE.email} · ${PROFILE.phone}
+Spoken Languages: ${PROFILE.spokenLanguages.join(", ")}
 Summary: ${PROFILE.summary}
 Education:
 ${EDUCATIONS.map((e) => `- ${e.degree} at ${e.school} (${e.period}). Score: ${e.score}.`).join("\n")}
