@@ -24,6 +24,20 @@
     <!-- CRITICAL: Run before React renders — creates a solid cover if arriving via TxOut.
          This prevents the white flash between page navigation. Same technique as galekto.com -->
     <script>!function(){var t=sessionStorage.getItem('txText'),c=sessionStorage.getItem('txColor');if(t){var d=document.createElement('div');d.id='txInitCover';d.style.cssText='position:fixed;inset:0;z-index:9895;background:'+(c||'#1a1614')+';pointer-events:none;';document.documentElement.appendChild(d);}}();</script>
+    
+    <!-- Anti-Inspect Script -->
+    <script>
+      document.addEventListener('contextmenu', event => event.preventDefault());
+      document.addEventListener('keydown', event => {
+        if (event.keyCode === 123 || 
+           (event.ctrlKey && event.shiftKey && (event.keyCode === 73 || event.keyCode === 67 || event.keyCode === 74)) || 
+           (event.metaKey && event.altKey && (event.keyCode === 73 || event.keyCode === 67 || event.keyCode === 74)) || 
+           (event.ctrlKey && event.keyCode === 85) || 
+           (event.metaKey && event.altKey && event.keyCode === 85)) {
+          event.preventDefault();
+        }
+      });
+    </script>
   </head>
 
   <body>
