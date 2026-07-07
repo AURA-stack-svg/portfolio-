@@ -10,13 +10,25 @@
     <meta property="og:title" content="Shivam Kharat - Portfolio" />
     <meta property="og:description" content="Shivam Kharat's Portfolio - Explore my projects and work" />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/portrait_base.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="twitter:image" content="/portrait_base.png" />
+    
+    <link rel="icon" type="image/png" href="/portrait_base.png" />
+    <!-- Barlow Condensed — used by the page transition animation -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@900&display=swap" rel="stylesheet">
+
+    <!-- CRITICAL: Run before React renders — creates a solid cover if arriving via TxOut.
+         This prevents the white flash between page navigation. Same technique as galekto.com -->
+    <script>!function(){var t=sessionStorage.getItem('txText'),c=sessionStorage.getItem('txColor');if(t){var d=document.createElement('div');d.id='txInitCover';d.style.cssText='position:fixed;inset:0;z-index:9895;background:'+(c||'#1a1614')+';pointer-events:none;';document.documentElement.appendChild(d);}}();</script>
   </head>
 
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script src="/fluid.js"></script>
   </body>
 </html>

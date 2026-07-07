@@ -1,0 +1,94 @@
+/* ═══════════════════════════════════════════════════════════════════
+   3-PANEL TYPOGRAPHIC TRANSITION  — exact replica of galekto.com
+   z-index 9900 keeps this INSIDE the CRT frame (9918-9921)
+   so the animation plays inside the TV screen.
+═══════════════════════════════════════════════════════════════════ */
+
+#txOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;        /* BELOW CRT scanlines (9918) → inside the TV */
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Subtle scanline texture on top of the transition panels */
+#txOverlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent         0px,
+    transparent         3px,
+    rgba(0,0,0,0.04)    3px,
+    rgba(0,0,0,0.04)    4px
+  );
+}
+
+/* ── 3 vertical panels (27% / 46% / 27%) ── */
+.tx-panels {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.tx-p {
+  height: 100%;
+  flex-shrink: 0;
+}
+.tx-p--l, .tx-p--r { flex: 0 0 27%; }
+.tx-p--c {
+  flex: 0 0 46%;
+  transform-origin: 50% 50%;
+}
+
+/* ── Text layer — full viewport, sits above panels ── */
+.tx-text {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Both word layers stack on top of each other (position:absolute) */
+.tx-words {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0.3em 0;
+  overflow: hidden;
+}
+
+/* Individual repeated word */
+.tx-word {
+  font-family: 'Barlow Condensed', 'Arial Black', Impact, sans-serif;
+  font-weight: 900;
+  font-size: clamp(3.5rem, 11vw, 13rem);
+  text-transform: uppercase;
+  line-height: 0.95;
+  white-space: nowrap;
+  display: block;
+  flex-shrink: 0;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+/* Outline layer — barely visible ghost text */
+.tx-words--o .tx-word {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.20);
+}
+
+/* Filled layer — starts fully clipped, JS animates the reveal */
+.tx-words--f {
+  clip-path: inset(0 0 100% 0);
+}
+.tx-words--f .tx-word {
+  color: rgba(255, 255, 255, 0.92);
+}

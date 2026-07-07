@@ -43,7 +43,7 @@ export const GenUIChatbot = () => {
     {
       role: "assistant",
       content:
-        "// neural-hub v1.0 — online\nI'm Shivam's digital twin. Ask me about my projects, internships, ML stack, or anything on the resume.",
+        "// neural-hub v1.0 — online\nI'm Shivam's digital twin. Ask me about my projects, internships, ML stack, or anything on the CV.",
     },
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);

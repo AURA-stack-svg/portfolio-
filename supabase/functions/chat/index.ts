@@ -1,6 +1,8 @@
 // Streaming chat endpoint grounded on Shivam's resume.
 // Uses Google Gemini API directly via streamGenerateContent (SSE).
 
+declare const Deno: any;
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":

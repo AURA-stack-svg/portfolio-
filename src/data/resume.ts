@@ -9,42 +9,80 @@ export const PROFILE = {
   github: "https://github.com/AURA-stack-svg",
   linkedin: "https://www.linkedin.com/in/shivam-kharat-4a133b2a1/",
   summary:
-    "Computer Science undergraduate building scalable, end-to-end software — AI-powered web apps, mobile platforms, enterprise solutions, and real-time dashboards. Currently deepening expertise in deep learning, computer vision, and fine-tuning LLMs for agentic workflows.",
+    "Computer Science undergraduate with a strong foundation in building scalable software solutions spanning AI web applications, mobile platforms, and ERP systems. Experienced across full-stack development and machine learning engineering through industry projects. Focused on translating complex technical challenges into clean, impactful products.",
   status: "open to internships & collabs",
 };
 
-export const EDUCATION = {
-  school: "Amrita Vishwa Vidyapeetham, Coimbatore",
-  degree: "B.Tech, Computer Science & Engineering",
-  period: "2023 — 2027",
-  cgpa: "7.1 / 10",
-};
+export const ACHIEVEMENTS = [
+  "Developed an AI image classifier outperforming traditional baselines",
+  "Contributed to open-source ML and AI projects",
+  "Currently exploring: Deep Learning, Reinforcement Learning, Blockchain, Cloud DevOps",
+  "Placed 2nd in ODOO Hackathon",
+  "Special mention in Step One Hackathon"
+];
+
+export const EDUCATIONS = [
+  {
+    school: "Amrita Vishwa Vidyapeetham",
+    degree: "B.Tech in CSE",
+    period: "2023 — 2027",
+    score: "CGPA: 7.1 / 10",
+  },
+  {
+    school: "Chaitanya College",
+    degree: "Intermediate",
+    period: "2021 — 2023",
+    score: "96.3%",
+  },
+  {
+    school: "Meridian School",
+    degree: "10th Grade",
+    period: "Pre-2021",
+    score: "94.3%",
+  }
+];
+
+// For the top intro grid, we use the primary education
+export const EDUCATION = EDUCATIONS[0];
 
 export const EXPERIENCES = [
   {
-    year: "Apr — Jun 2025",
-    role: "ML & Mobile Application Developer",
-    company: "Excellentminds Software Technologies",
+    year: "Apr 2026 — Jul 2026",
+    role: "Software Engineer Intern",
+    company: "Tech Mahindra",
     type: "Internship",
     points: [
-      "Spearheaded development of a real-time attendance system using Flutter and Python, integrating facial recognition with >95% accuracy.",
-      "Optimized TensorFlow-based recommendation engines to improve suggestion relevance for a 500+ user base.",
-      "Deployed scalable backends using FastAPI to serve high-performance AI models with low latency."
+      "Built AI agents using Microsoft Copilot Studio to automate business workflows and handle natural language queries for internal/client use cases.",
+      "Designed and configured conversational flows, topics, and actions within Copilot Studio, integrating with backend APIs and data sources.",
+      "Collaborated with senior engineers to test, refine, and deploy agent solutions, improving response accuracy and task automation coverage."
     ],
-    stack: ["Python", "Flutter", "TensorFlow", "Computer Vision", "FastAPI", "PostgreSQL"],
+    stack: ["Microsoft Copilot Studio", "AI Agents", "APIs"],
   },
   {
-    year: "Apr — May 2024",
-    role: "AL Language & Full-Stack Dev",
+    year: "Apr 2025 — Jun 2025",
+    role: "ML & Mobile Application Developer",
+    company: "Excellentminds Software Technologies PVT LTD",
+    type: "Internship",
+    points: [
+      "Built AI/ML solutions for clients focusing on computer vision and deep learning applications.",
+      "Developed cross-platform mobile attendance app with real-time face recognition using Flutter and Python.",
+      "Integrated TensorFlow models for personalized product recommendations and smart search features."
+    ],
+    stack: ["Python", "Flutter", "TensorFlow", "Computer Vision"],
+  },
+  {
+    year: "Apr 2024 — May 2024",
+    role: "AL Developer & Full Stack Developer",
     company: "VNK Software Solutions LLP",
     type: "Internship",
     points: [
-      "Modernized enterprise workflows by building custom Microsoft Dynamics 365 Business Central extensions using AL.",
-      "Developed the company's full-stack web presence from scratch using React and Node.js.",
-      "Automated inventory management pipelines, reducing manual operational effort by 40%."
+      "Developed and customized features in Microsoft Dynamics 365 Business Central using AL (Application Language).",
+      "Built ERP extensions to automate business operations, manage data flow, and enhance system capabilities.",
+      "Designed and developed the company website end-to-end as a full-stack developer (frontend + backend).",
+      "Collaborated with cross-functional teams to design and deploy scalable enterprise solutions."
     ],
-    stack: ["AL", "MS Dynamics 365", "Node.js", "React", "ERP", "Azure"],
-  },
+    stack: ["AL", "MS Dynamics 365", "Node.js", "React", "ERP"],
+  }
 ];
 
 export const PROJECTS = [
@@ -198,6 +236,62 @@ export const PROJECTS = [
       url: "/projects/openai-api.png",
     },
   },
+  {
+    id: "perplexed-ai-search",
+    title: "Perplexed AI Search",
+    category: "AI & Web Development",
+    blurb: "A sophisticated AI search engine inspired by Perplexity, utilizing LLMs and web search for intelligent query answering.",
+    metric: "intelligent search",
+    stack: ["JavaScript", "LLM", "API"],
+    morph: "sphere",
+    github: "https://github.com/AURA-stack-svg/Perplexed_AI_Search",
+    media: {
+      type: "image",
+      url: "https://github.com/user-attachments/assets/f190473c-467c-4169-87c9-a285dc0f234f",
+    },
+  },
+  {
+    id: "nfiles-cloud-storage",
+    title: "NFiles Cloud Storage",
+    category: "Full Stack",
+    blurb: "A secure, scalable cloud file-sharing and storage system with an intuitive interface and permission management.",
+    metric: "scalable storage",
+    stack: ["JavaScript", "Node.js", "Cloud"],
+    morph: "lattice",
+    github: "https://github.com/AURA-stack-svg/NFiles_Cloud_Storage",
+    media: {
+      type: "image",
+      url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800",
+    },
+  },
+  {
+    id: "api-auth-discovery",
+    title: "API Auth Discovery",
+    category: "AI & Backend",
+    blurb: "API Discovery & Auth Service eliminates the autonomy gap for AI agents. Features autonomous discovery, authentication, and integration with any API.",
+    metric: "autonomous integration",
+    stack: ["Python", "APIs", "Automation"],
+    morph: "sphere",
+    github: "https://github.com/AURA-stack-svg/API_Auth_Discovery",
+    media: {
+      type: "image",
+      url: "/projects/api-auth-discovery.png",
+    },
+  },
+  {
+    id: "cafe-website",
+    title: "Cafe Website POS",
+    category: "Full Stack",
+    blurb: "A premium café management ecosystem and Point-of-Sale (POS) application featuring real-time ordering sync, drag-and-drop floor plan editing, and a Kitchen Display System.",
+    metric: "real-time pos",
+    stack: ["React", "Next.js", "PostgreSQL", "Socket.IO"],
+    morph: "ripple",
+    github: "https://github.com/AURA-stack-svg/cafe-website",
+    media: {
+      type: "image",
+      url: "/projects/cafe-website.png",
+    },
+  }
 ];
 
 export const SKILLS = {
@@ -220,12 +314,6 @@ export const ALL_SKILLS = Array.from(
   ]),
 );
 
-export const ACHIEVEMENTS = [
-  "Developed an AI-powered image classifier using TensorFlow that outperforms traditional models.",
-  "Contributed to several open-source AI/ML repositories.",
-  "Built an e-commerce web application with React and Node.js, integrating AI-powered recommendations.",
-];
-
 export const RESUME_CONTEXT = `
 Name: ${PROFILE.name}
 Title: ${PROFILE.title}
@@ -233,7 +321,7 @@ Location: ${PROFILE.location}
 Contact: ${PROFILE.email} · ${PROFILE.phone}
 Summary: ${PROFILE.summary}
 
-Education: ${EDUCATION.degree} at ${EDUCATION.school} (${EDUCATION.period}). CGPA ${EDUCATION.cgpa}.
+Education: ${EDUCATION.degree} at ${EDUCATION.school} (${EDUCATION.period}). Score: ${EDUCATION.score}.
 
 Experience:
 ${EXPERIENCES.map(
