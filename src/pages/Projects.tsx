@@ -196,7 +196,15 @@ const Projects = () => {
                       {p.blurb}
                     </p>
                     
-                    <div className="flex flex-wrap gap-3">
+                    {p.points && p.points.length > 0 && (
+                      <ul className="list-disc pl-5 space-y-2 text-sm md:text-base font-light text-white/70 font-['Space_Grotesk'] leading-relaxed">
+                        {p.points.map((pt, idx) => (
+                          <li key={idx}>{pt}</li>
+                        ))}
+                      </ul>
+                    )}
+                    
+                    <div className="flex flex-wrap gap-3 pt-2">
                       {p.stack?.map(tech => (
                         <span key={tech} className="px-4 py-1.5 border border-white/20 rounded-full text-xs font-bold uppercase tracking-widest text-white/60 font-['Space_Grotesk']">
                           {tech}

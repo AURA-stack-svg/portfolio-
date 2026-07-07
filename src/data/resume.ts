@@ -88,13 +88,34 @@ export const EXPERIENCES = [
 
 export const PROJECTS = [
   {
+    id: "secure-exam",
+    title: "Secure Examination System",
+    category: "Web Development & Security",
+    blurb: "Cryptographically Secure Online Exams",
+    metric: "hybrid encryption",
+    stack: ["React 18", "TypeScript", "Node.js", "Express", "MongoDB", "JWT"],
+    points: [
+      "Built a full-stack online examination platform using hybrid encryption (RSA + AES) and digital signatures to guarantee confidentiality, integrity, and non-repudiation of exam submissions",
+      "Implemented JWT-based authentication, an admin panel for exam/result management, and dedicated crypto endpoints for tamper-proof submissions"
+    ],
+    morph: "grid",
+    github: "https://github.com/AURA-stack-svg",
+    media: {
+      type: "image",
+      url: "/projects/api-auth-discovery.png",
+    },
+  },
+  {
     id: "face-recog",
-    title: "Face Recognition System",
+    title: "Face Recognition AI",
     category: "ML & Computer Vision",
-    blurb:
-      "Real-time face detection and recognition system. Features high-speed processing and supports multiple face tracking in complex environments.",
+    blurb: "Incremental Real-Time Identity Recognition",
     metric: "real-time processing",
-    stack: ["Python", "OpenCV", "TensorFlow", "NumPy"],
+    stack: ["Python", "InsightFace (ArcFace)", "OpenCV", "SQLite"],
+    points: [
+      "Built an incremental face recognition system using ArcFace 512-D embeddings, capable of learning new identities on the fly without retraining",
+      "Designed a SQLite-backed pipeline with a REST API layer, supporting live webcam recognition, video file processing, and bulk dataset training"
+    ],
     morph: "lattice",
     github: "https://github.com/AURA-stack-svg/Face_Recognition_AI",
     media: {
@@ -104,12 +125,15 @@ export const PROJECTS = [
   },
   {
     id: "gemini-app",
-    title: "Gemini Langgraph App",
+    title: "Gemini LangGraph Agent",
     category: "AI & Agents",
-    blurb:
-      "Next-generation AI application built with Google's Gemini and LangGraph for complex agentic workflows and multi-step reasoning.",
+    blurb: "Autonomous Research Assistant",
     metric: "agentic workflows",
-    stack: ["Python", "Gemini", "LangGraph"],
+    stack: ["React", "Vite", "Python", "FastAPI", "LangGraph", "Google Gemini"],
+    points: [
+      "Built an agentic AI research assistant using LangGraph and Gemini that dynamically generates search queries, reflects on knowledge gaps, and iteratively refines results into cited answers",
+      "Designed the LangGraph state graph (query generation → web research → reflection → refinement loop) and deployed it with a FastAPI backend and React frontend"
+    ],
     morph: "sphere",
     github: "https://github.com/AURA-stack-svg/Gemini_Langgraph_App",
     media: {
@@ -179,12 +203,15 @@ export const PROJECTS = [
   },
   {
     id: "secure-vote",
-    title: "Secure Voting System",
+    title: "Secure Electronic Voting System",
     category: "Web Development",
-    blurb:
-      "A robust, multi-tier voting platform with secure authentication and real-time result aggregation. Designed for high availability.",
+    blurb: "Biometric Blockchain-Style Voting Platform",
     metric: "encrypted data",
-    stack: ["Node.js", "Express", "MongoDB", "React"],
+    stack: ["React", "TypeScript", "Node.js", "Express", "Python", "Flask", "dlib", "PostgreSQL", "Nginx"],
+    points: [
+      "Built a full-stack biometric voting platform using real-time facial recognition (dlib) and HMAC-SHA256 ballot signing to guarantee tamper-proof, auditable elections",
+      "Architected a 3-service microservice system (Node.js voting core, Python/Flask biometric & admin API, Nginx reverse proxy) with strict RBAC and TLS-secured WebRTC camera auth"
+    ],
     morph: "grid",
     github: "https://github.com/AURA-stack-svg/Secure_Voting_System",
     media: {
@@ -332,7 +359,7 @@ ${EXPERIENCES.map(
 
 Projects:
 ${PROJECTS.map(
-  (p) => `- ${p.title} [${p.category}] — ${p.blurb} Stack: ${p.stack.join(", ")}. Github: ${p.github}`,
+  (p) => `- ${p.title} [${p.category}] — ${p.blurb} Stack: ${p.stack.join(", ")}. Github: ${p.github}\n  ${p.points ? p.points.map(pt => `* ${pt}`).join('\n  ') : ''}`,
 ).join("\n")}
 
 Skills:
