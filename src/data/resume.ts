@@ -9,7 +9,7 @@ export const PROFILE = {
   github: "https://github.com/AURA-stack-svg",
   linkedin: "https://www.linkedin.com/in/shivam-kharat-4a133b2a1/",
   summary:
-    "Computer Science undergraduate with a strong foundation in building scalable software solutions spanning AI web applications, mobile platforms, and ERP systems. Experienced across full-stack development and machine learning engineering through industry projects. Focused on translating complex technical challenges into clean, impactful products.",
+    "Computer Science undergraduate with a strong foundation in building scalable, end-to-end software solutions spanning AI-powered web applications, mobile platforms, ERP systems, and real-time dashboards. Experienced across full-stack development, machine learning engineering, and mobile development through industry projects. Focused on translating complex technical challenges into clean, maintainable, and impactful products. Currently deepening expertise in deep learning, computer vision, and reinforcement learning.",
   status: "open to internships & collabs",
   spokenLanguages: ["English", "Marathi", "Hindi", "Telugu"],
 };
@@ -25,7 +25,7 @@ export const ACHIEVEMENTS = [
 export const EDUCATIONS = [
   {
     school: "Amrita Vishwa Vidyapeetham",
-    degree: "B.Tech in CSE",
+    degree: "B.Tech in Computer Science and Engineering",
     period: "2023 — 2027",
     score: "CGPA: 7.1 / 10",
   },
@@ -73,7 +73,7 @@ export const EXPERIENCES = [
   },
   {
     year: "Apr 2024 — May 2024",
-    role: "AL Developer & Full Stack Developer",
+    role: "Application Language Developer & Full Stack Developer",
     company: "VNK Software Solutions LLP",
     type: "Internship",
     points: [
@@ -324,11 +324,12 @@ export const PROJECTS = [
 
 export const SKILLS = {
   languages: ["Python", "JavaScript", "C++", "Java", "Dart", "HTML5", "CSS3", "AL"],
-  web: ["React.js", "Node.js", "FastAPI"],
+  web: ["React.js", "Node.js", "FastAPI", "MongoDB"],
   mobile: ["Flutter", "React Native"],
-  ml: ["PyTorch", "TensorFlow", "Scikit-learn", "Keras", "Computer Vision"],
+  ml: ["PyTorch", "TensorFlow", "Scikit-learn", "Keras"],
   cloud: ["AWS", "Docker", "REST APIs", "CI/CD"],
   tools: ["Git", "GitHub", "VS Code", "Linux", "MS Dynamics 365"],
+  interests: ["Deep Learning", "Reinforcement Learning", "Blockchain", "Cloud DevOps", "Computer Vision"]
 };
 
 export const ALL_SKILLS = Array.from(
@@ -339,6 +340,7 @@ export const ALL_SKILLS = Array.from(
     ...SKILLS.ml,
     ...SKILLS.cloud,
     ...SKILLS.tools,
+    ...SKILLS.interests,
   ]),
 );
 
