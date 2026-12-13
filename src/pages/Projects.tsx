@@ -118,7 +118,7 @@ const Projects = () => {
       {/* Floating Hover Image/Video Container */}
       <div
         ref={hoverContainerRef}
-        className="fixed top-0 left-0 w-[320px] h-[208px] pointer-events-none z-[9990] transition-opacity duration-300 rounded overflow-hidden shadow-2xl opacity-0"
+        className="project-hover-preview fixed top-0 left-0 w-[320px] h-[208px] pointer-events-none z-[9990] transition-opacity duration-300 rounded overflow-hidden shadow-2xl opacity-0"
         style={{ willChange: "transform, opacity" }}
       >
         {hoveredProject?.media?.type === 'video' ? (
@@ -166,7 +166,7 @@ const Projects = () => {
                 key={p.id}
                 onMouseEnter={() => {
                   // Floating preview follows the mouse — pointless (and gets stuck) on touch screens
-                  if (IS_TOUCH) return;
+                  if (IS_TOUCH || document.body.classList.contains("tx-leaving")) return;
                   if (hoverContainerRef.current && prevMouseRef.current && !hoveredProjectRef.current) {
                      // Snap to position on first hover to prevent flying across screen
                      hoverImgPosRef.current = { ...prevMouseRef.current };

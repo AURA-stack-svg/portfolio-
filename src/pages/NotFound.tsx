@@ -6,6 +6,7 @@ const NotFound = () => {
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    document.getElementById("crtBoot")?.remove(); // no TV frame on this page
   }, [location.pathname]);
 
   return (

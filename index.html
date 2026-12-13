@@ -25,6 +25,11 @@
          This prevents the white flash between page navigation. Same technique as galekto.com -->
     <script>!function(){var t=sessionStorage.getItem('txText'),c=sessionStorage.getItem('txColor');if(t){var d=document.createElement('div');d.id='txInitCover';d.style.cssText='position:fixed;inset:0;z-index:9895;background:'+(c||'#1a1614')+';pointer-events:none;';document.documentElement.appendChild(d);}}();</script>
     
+    <!-- Draw the CRT bezel immediately (before any JS bundle loads) so the TV
+         frame never disappears while a page loads. CRTFrame.tsx removes it
+         once React has drawn the real frame. Same path math as CRTFrame. -->
+    <script>!function(){function b(){var W=innerWidth,H=innerHeight,m=W<=768,MC=m?12:38,MM=m?4:8,R=m?Math.min(Math.max(18,W*.03),28):Math.min(Math.max(40,W*.042),70);var i='M '+(MC+R)+','+MC+' Q '+W/2+','+MM+' '+(W-MC-R)+','+MC+' Q '+(W-MC)+','+MC+' '+(W-MC)+','+(MC+R)+' Q '+(W-MM)+','+H/2+' '+(W-MC)+','+(H-MC-R)+' Q '+(W-MC)+','+(H-MC)+' '+(W-MC-R)+','+(H-MC)+' Q '+W/2+','+(H-MM)+' '+(MC+R)+','+(H-MC)+' Q '+MC+','+(H-MC)+' '+MC+','+(H-MC-R)+' Q '+MM+','+H/2+' '+MC+','+(MC+R)+' Q '+MC+','+MC+' '+(MC+R)+','+MC+' Z';return "path(evenodd, 'M 0,0 L "+W+",0 L "+W+","+H+" L 0,"+H+" Z "+i+"')";}var d=document.createElement('div');d.id='crtBoot';d.setAttribute('aria-hidden','true');d.style.cssText='position:fixed;inset:0;z-index:10000;pointer-events:none;background:rgba(5,3,2,0.97);';d.style.clipPath=b();d.style.webkitClipPath=d.style.clipPath;document.documentElement.appendChild(d);}();</script>
+
     <!-- Anti-Inspect Script -->
     <script>
       document.addEventListener('contextmenu', event => event.preventDefault());

@@ -57,6 +57,8 @@ export const CRTFrame = () => {
       if (frame) {
         frame.style.clipPath  = `path(evenodd, '${outer} ${inner}')`;
         frame.style.visibility = "visible";
+        // Real frame is up — drop the placeholder bezel drawn by index.html
+        document.getElementById("crtBoot")?.remove();
       }
       if (bevel) {
         bevel.style.clipPath = `path('${inner}')`;
@@ -75,11 +77,10 @@ export const CRTFrame = () => {
       }
     }
 
-    // Delay one rAF so txOverlay is painted first (exact galekto comment)
-    requestAnimationFrame(() => {
-      applyShape();
-      initScanners();
-    });
+    // Draw the frame immediately (before first paint) so it never flickers
+    // away while the page loads; start the scanner sweeps a frame later.
+    applyShape();
+    requestAnimationFrame(() => initScanners());
 
     let timer: number;
     let lastW = 0, lastH = 0;

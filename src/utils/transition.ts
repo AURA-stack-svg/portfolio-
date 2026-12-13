@@ -118,6 +118,10 @@ export const TxOut = (url: string, text: string, bgColor: string): void => {
   sessionStorage.setItem("txText",  text  || "LOADING");
   sessionStorage.setItem("txColor", bgColor || "#1a1614");
 
+  // While leaving, the old page must stop reacting to the mouse (e.g. the
+  // Projects hover preview sits above the transition panels).
+  document.body.classList.add("tx-leaving");
+
   const el = buildOverlay(text || "LOADING", bgColor || "#1a1614");
   runEnterAnimation(el);
 
@@ -183,3 +187,13 @@ export const TxIn = (): void => {
     if (el.parentNode) el.parentNode.removeChild(el);
   }, CFG.exitDelay + CFG.exitMs + 40);
 };
+
+// Browser Back/Forward can restore a page straight from memory, frozen
+// mid-transition. Clean the leftover overlay so the page is usable again.
+if (typeof window !== "undefined") {
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    document.body.classList.remove("tx-leaving");
+    document.getElementById("txOverlay")?.remove();
+  });
+}

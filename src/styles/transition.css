@@ -92,3 +92,7 @@
 .tx-words--f .tx-word {
   color: rgba(255, 255, 255, 0.92);
 }
+
+/* While a page transition is playing, the page underneath is inert */
+body.tx-leaving #txOverlay { pointer-events: auto; }
+body.tx-leaving .project-hover-preview { visibility: hidden !important; opacity: 0 !important; }
