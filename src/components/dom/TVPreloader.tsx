@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "../../galekto.css";
+import { startGrain, IS_LOW_POWER } from "@/utils/perf";
 
 /* ═══════════════════════════════════════════════════════════
    TV PRELOADER — exact port of galekto.com HTML + CSS
@@ -81,24 +82,7 @@ export const TVPreloader = ({ onDone }: TVPreloaderProps) => {
   useEffect(() => {
     const canvas = grainRef.current;
     if (!canvas) return;
-    canvas.width = 800; canvas.height = 600;
-    const ctx = canvas.getContext("2d")!;
-    const img = ctx.createImageData(800, 600);
-    const data = img.data;
-    let tick = 0, raf: number;
-    function draw() {
-      tick++;
-      if (tick % 2 === 0) {
-        for (let i = 0; i < data.length; i += 4) {
-          const v = (Math.random() * 255) | 0;
-          data[i] = data[i+1] = data[i+2] = v; data[i+3] = 255;
-        }
-        ctx.putImageData(img, 0, 0);
-      }
-      raf = requestAnimationFrame(draw);
-    }
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    return startGrain(canvas);
   }, []);
 
   /* ── Glitch canvas — occasional horizontal tears ── */
@@ -109,9 +93,15 @@ export const TVPreloader = ({ onDone }: TVPreloaderProps) => {
     canvas.height = window.innerHeight;
     const ctx = canvas.getContext("2d")!;
     let raf: number;
+    let hadTear = false;
+    const p = IS_LOW_POWER ? 0.08 : 0.15;
     function draw() {
+      raf = requestAnimationFrame(draw);
+      const tear = Math.random() < p;
+      if (!tear && !hadTear) return; // nothing to clear or draw this frame
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (Math.random() < 0.15) {
+      hadTear = tear;
+      if (tear) {
         const n = 1 + Math.floor(Math.random() * 3);
         for (let i = 0; i < n; i++) {
           ctx.fillStyle = `rgba(255,255,255,${0.02 + Math.random() * 0.06})`;
@@ -123,7 +113,6 @@ export const TVPreloader = ({ onDone }: TVPreloaderProps) => {
           );
         }
       }
-      raf = requestAnimationFrame(draw);
     }
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);

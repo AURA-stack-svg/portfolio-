@@ -6,6 +6,7 @@ import { GalektoNav } from "@/components/dom/GalektoNav";
 import { PROFILE, EDUCATION, EDUCATIONS, EXPERIENCES, SKILLS, PROJECTS, ACHIEVEMENTS } from "@/data/resume";
 import { GalektoAboutCSS } from "./AboutCSS";
 import { initFluidText, applyFluidTextMask } from "@/utils/fluidMask";
+import { onPointerMove } from "@/utils/perf";
 import { FileText, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const GALLERY_IMAGES = [
@@ -15,7 +16,8 @@ const GALLERY_IMAGES = [
 ];
 
 const About = () => {
-  const [bgStr, setBgStr] = useState("#ef4444");
+  const [bgStr] = useState("#ef4444");
+  const bgRef = useRef<HTMLDivElement>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const fluidColorRef = useRef({ r: 1, g: 1, b: 1 });
   const projectsWrapRef = useRef<HTMLDivElement>(null);
@@ -77,42 +79,40 @@ const About = () => {
 
       if (heroTitleRef.current) applyFluidTextMask(heroTitleRef.current);
       if (introTextRef.current) applyFluidTextMask(introTextRef.current);
-
-      document.querySelectorAll('.fluid-text').forEach(el => {
-        applyFluidTextMask(el as HTMLElement);
-      });
+      for (const el of fluidEls) applyFluidTextMask(el);
     };
+
+    // Query once (was re-queried every single frame)
+    const fluidEls = Array.from(document.querySelectorAll<HTMLElement>('.fluid-text'))
+      .filter(el => el !== heroTitleRef.current && el !== introTextRef.current);
+    fluidEls.forEach(el => initFluidText(el));
     loop();
 
-    // Initialize the CSS for dynamically queried text
-    document.querySelectorAll('.fluid-text').forEach(el => {
-      initFluidText(el as HTMLElement);
-    });
-
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMove = (cx: number, cy: number, isStart: boolean) => {
+      if (isStart) { prevMouseRef.current = { x: cx, y: cy }; return; }
       // Update cursor dot
       if (cursorDotRef.current) {
-        cursorDotRef.current.style.left = e.clientX + 'px';
-        cursorDotRef.current.style.top = e.clientY + 'px';
+        cursorDotRef.current.style.left = cx + 'px';
+        cursorDotRef.current.style.top = cy + 'px';
       }
 
       if ((window as any).FluidSim) {
         if (!prevMouseRef.current) {
-          prevMouseRef.current = { x: e.clientX, y: e.clientY };
+          prevMouseRef.current = { x: cx, y: cy };
           return;
         }
 
-        const dx = ((e.clientX - prevMouseRef.current.x) / window.innerWidth) * 0.6;
-        const dy = ((e.clientY - prevMouseRef.current.y) / window.innerHeight) * 0.6;
+        const dx = ((cx - prevMouseRef.current.x) / window.innerWidth) * 0.6;
+        const dy = ((cy - prevMouseRef.current.y) / window.innerHeight) * 0.6;
         (window as any).FluidSim.splat(
-          e.clientX, e.clientY, dx, dy
+          cx, cy, dx, dy
         );
       }
-      prevMouseRef.current = { x: e.clientX, y: e.clientY };
+      prevMouseRef.current = { x: cx, y: cy };
     };
-    window.addEventListener("mousemove", handleMouseMove);
+    const offMove = onPointerMove(handleMove);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
+      offMove();
       cancelAnimationFrame(rafId);
     };
   }, []);
@@ -125,7 +125,14 @@ const About = () => {
 
     const FROM = { r: 239, g: 68, b: 68 };     // #ef4444 Red
     const TO   = { r: 244, g: 242, b: 238 };   // #f4f2ee Light Gray
+    let lastBg = "";
+    let ticking = false;
     const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; update(); });
+    };
+    const update = () => {
       const rect = journey.getBoundingClientRect();
       const viewH = window.innerHeight;
       
@@ -139,9 +146,11 @@ const About = () => {
       const b = Math.round(FROM.b + (TO.b - FROM.b) * progress);
       
       const newBg = `rgb(${r},${g},${b})`;
-      setBgStr(newBg);
-      
-      // Update body bg for anything outside the wrap
+      if (newBg === lastBg) return;
+      lastBg = newBg;
+      // Write straight to the DOM — calling setState here re-rendered the
+      // whole page on every scroll event, which caused the scroll jank.
+      if (bgRef.current) bgRef.current.style.backgroundColor = newBg;
       document.body.style.backgroundColor = newBg;
 
       // Update Experience title color: White (255,255,255) -> Red (239, 68, 68)
@@ -154,7 +163,7 @@ const About = () => {
     };
 
     wrap.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // init
+    update(); // init
 
     return () => wrap.removeEventListener("scroll", handleScroll);
   }, []);
@@ -170,7 +179,7 @@ const About = () => {
       <CRTFrame />
       <GalektoNav />
       <FloatingAI />
-      <div className="fixed inset-0 z-[0] transition-colors duration-1000" style={{ backgroundColor: bgStr }} />
+      <div ref={bgRef} className="fixed inset-0 z-[0]" style={{ backgroundColor: bgStr }} />
       <canvas id="fluidCanvas" className="fixed inset-0 w-full h-full pointer-events-none z-[1]" />
 
       {/* Main Wrap */}

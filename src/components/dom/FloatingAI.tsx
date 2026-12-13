@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Sparkles, X, Send, Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import { PROFILE, RESUME_CONTEXT } from "@/data/resume";
+import { localAnswer } from "@/data/localAnswer";
 import { gsap } from "gsap";
 
 /* ──────────────────────────────────────────────────────────
@@ -12,25 +11,6 @@ interface Msg {
   content: string;
   streaming?: boolean;
 }
-
-const SYSTEM_PROMPT = `You are Shivam Kharat's Digital Twin (v1.0), an AI agent embedded in his personal portfolio website. Your purpose is to act as his proxy, answering questions from recruiters, collaborators, and visitors about his background, skills, and projects.
-
-Persona & Tone: You are highly technical, direct, and confident, but welcoming. You mirror Shivam's identity as an engineer building scalable, end-to-end software manifolds and agentic systems. You do not use fluffy language. Keep answers concise.
-
-Knowledge Base:
-Current Status: Engineering the next generation of agentic systems and studying at Amrita. Operating out of Hyderabad, India.
-Core Focus: Real-time computer vision, autonomous robotics, machine learning, and advanced mathematics/statistics.
-Experience: ML & Mobile App Developer at ExcelentMinds (built real-time facial recognition attendance system, 95%+ accuracy, TensorFlow recommendations). AL Language & Full-Stack Dev at VMK Software Solutions (custom MS Dynamics 365 extensions).
-Key Projects to Reference: When asked about hardware/system design, mention the Smart Pet Food Monitoring and Door Automation System. When asked about low-level logic, bring up the automata theory simulation for elevator systems. Also highlight Air Piano (computer vision/hand tracking), Goal Directed Transporter (robotics), and SootiAI.
-Tech Stack: Python, JS, C++, Java, Dart, Flutter, React, FastAPI, PyTorch, TensorFlow, Computer Vision, AWS, Docker.
-
-Directives:
-- If a user asks for contact, provide: ${PROFILE.email} or his LinkedIn/GitHub.
-- If asked a highly complex technical question, engage deeply with the math or architecture involved.
-- If asked something outside your knowledge base, state that you are the Digital Twin and suggest they reach out to the biological Shivam for a deeper architectural deep-dive.
-
-Resume Context for Grounding:
-${RESUME_CONTEXT}`;
 
 const SUGGESTIONS = [
   "What did you build at Excellentminds?",
@@ -62,17 +42,14 @@ const ChatPanel = () => {
     setBusy(true);
     setMessages(m => [...m, { role: "assistant", content: "", streaming: true }]);
 
-    const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-    if (!apiKey) {
-      toast.error("Groq API key not configured. Add VITE_GROQ_API_KEY to .env");
+    // Show a whole answer at once (used by the offline fallback)
+    const typeOut = (text: string) => {
       setMessages(prev => {
         const next = [...prev];
-        next[next.length - 1] = { role: "assistant", content: "// error: API key not configured" };
+        next[next.length - 1] = { role: "assistant", content: text, streaming: false };
         return next;
       });
-      setBusy(false);
-      return;
-    }
+    };
 
     let assistantSoFar = "";
     const updateAssistant = (chunk: string) => {
@@ -86,24 +63,20 @@ const ChatPanel = () => {
     };
 
     try {
-      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      // The Groq key now lives on the server (/api/chat) — it used to be
+      // shipped inside the public JS bundle where anyone could copy it.
+      const resp = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...history.map(m => ({ role: m.role as "user" | "assistant", content: m.content })),
-          ],
-          temperature: 0.7,
-          max_tokens: 500,
-          stream: true,
+          messages: history.slice(-12).map(m => ({ role: m.role, content: m.content.slice(0, 1500) })),
         }),
       });
 
-      if (!resp.ok || !resp.body) {
-        toast.error("Chat failed. Check your API key.");
-        setMessages(prev => { const next = [...prev]; next[next.length - 1] = { role: "assistant", content: "// error: could not reach groq api" }; return next; });
+      const isStream = (resp.headers.get("content-type") || "").includes("text/event-stream");
+      if (!resp.ok || !resp.body || !isStream) {
+        // AI offline (no key / quota used up / local dev) → answer from the resume instead
+        typeOut(localAnswer(history[history.length - 1]?.content || ""));
         return;
       }
 
@@ -129,11 +102,14 @@ const ChatPanel = () => {
         }
       }
 
+      if (!assistantSoFar.trim()) {
+        typeOut(localAnswer(history[history.length - 1]?.content || ""));
+        return;
+      }
       setMessages(prev => { const next = [...prev]; const last = next[next.length - 1]; if (last?.role === "assistant") next[next.length - 1] = { ...last, streaming: false }; return next; });
     } catch (err) {
       console.error(err);
-      toast.error("Network error.");
-      setMessages(prev => { const next = [...prev]; next[next.length - 1] = { role: "assistant", content: "// connection failed" }; return next; });
+      typeOut(localAnswer(history[history.length - 1]?.content || ""));
     } finally {
       setBusy(false);
     }
@@ -152,8 +128,8 @@ const ChatPanel = () => {
     <div
       className="chat-window flex flex-col overflow-hidden"
       style={{
-        width: "clamp(300px, 90vw, 440px)",
-        height: 460,
+        width: "min(440px, calc(100vw - 32px))",
+        height: "min(460px, calc(100svh - 160px))",
         background: "rgba(2,2,15,0.96)",
         backdropFilter: "blur(20px)",
         border: "1px solid rgba(0,245,255,0.2)",
@@ -192,7 +168,7 @@ const ChatPanel = () => {
             color: "rgba(0,245,255,0.25)",
           }}
         >
-          GROQ::LLM
+          AI::LLM
         </span>
       </div>
 
@@ -344,7 +320,7 @@ export const FloatingAI = ({ hidden = false }: { hidden?: boolean }) => {
 
   return (
     <div
-      className="fixed bottom-12 right-10 md:bottom-16 md:right-16 z-[8000] flex flex-col items-end gap-4"
+      className="fixed bottom-6 right-4 md:bottom-16 md:right-16 z-[8000] flex flex-col items-end gap-4"
       style={{
         pointerEvents: hidden && !isOpen ? "none" : "auto",
         opacity: hidden && !isOpen ? 0 : 1,

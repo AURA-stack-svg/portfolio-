@@ -504,3 +504,18 @@
 
 @media (max-width: 768px) { .cursor-crosshair-dot, .cursor-crosshair-ring { display: none !important; } .side-nav-link { display: none; } }
 @media (pointer: coarse) { .cursor-crosshair-dot, .cursor-crosshair-ring { display: none !important; } }
+
+/* ──────────────────────────────────────────────────────────
+   TOUCH DEVICES — no custom cursor, normal taps, no hover-only UI
+   ────────────────────────────────────────────────────────── */
+@media (hover: none), (pointer: coarse) {
+  body, body * { cursor: auto !important; }
+  .cursor, .cursor-dot, .cursor-ring,
+  .cursor-crosshair-dot, .cursor-crosshair-ring { display: none !important; }
+  /* blend-mode sweeps force a full-page re-composite on every frame */
+  .page-scanner-lines, .crt-scanner-lines { display: none !important; }
+  html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+  /* iOS zooms the page when focusing inputs smaller than 16px */
+  input, textarea, select { font-size: 16px !important; }
+}
+

@@ -5,7 +5,6 @@ import { FloatingAI } from "@/components/dom/FloatingAI";
 import { TxOut, TxIn } from "@/utils/transition";
 import { TVPreloader } from "@/components/dom/TVPreloader";
 import { CRTFrame } from "@/components/dom/CRTFrame";
-import { TopoBackground } from "@/components/canvas/TopoBackground";
 import { GenesisPortal } from "./sections/GenesisPortal";
 import { SynapticFabric } from "./sections/SynapticFabric";
 import { Toolkit } from "./sections/Toolkit";
@@ -49,7 +48,7 @@ const Index = () => {
         document.body.style.overflow = "auto";
       }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     
     return () => {
@@ -68,8 +67,8 @@ const Index = () => {
         <TVPreloader onDone={() => setPreloaderDone(true)} />
       )}
 
-      {/* Topographic canvas background */}
-      <TopoBackground />
+      {/* (Topographic background lives inside GenesisPortal — a second,
+          fully hidden copy used to render here at 60fps for nothing) */}
 
       {/* CRT page overlay: scanlines, grain, vignette, bezel */}
       <CRTFrame />

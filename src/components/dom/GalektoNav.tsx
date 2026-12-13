@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { TxOut } from "@/utils/transition";
+import { CustomCursor } from "./CustomCursor";
 import { GalektoNavCSS } from "./NavCSS";
 import { PROFILE } from "@/data/resume";
 
@@ -18,20 +19,12 @@ export const GalektoNav = () => {
   const isProjects = pathname === "/projects";
   const isContact = pathname === "/contact";
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Dynamic icon states
   const [iconIndices, setIconIndices] = useState([0, 1, 2]);
   const [isAnimating, setIsAnimating] = useState([false, false, false]);
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
 
   useEffect(() => {
     const scrollTarget = document.querySelector(".projects-wrap") || window;
@@ -98,10 +91,7 @@ export const GalektoNav = () => {
       <style>{GalektoNavCSS}</style>
 
       {/* Custom Cursor */}
-      <div className="cursor" id="cursor" aria-hidden="true">
-        <div className="cursor-ring" id="cursorRing" style={{ left: `${mousePos.x}px`, top: `${mousePos.y}px`, borderColor: "#ff0000" }} />
-        <div className="cursor-dot" id="cursorDot" style={{ left: `${mousePos.x}px`, top: `${mousePos.y}px`, background: "#ff0000", boxShadow: "0 0 10px #ff0000, 0 0 20px rgba(255,0,0,0.3)" }} />
-      </div>
+      <CustomCursor />
 
       <nav className={`site-nav ${isScrolled ? "is-scrolled" : ""}`} aria-label="Site navigation">
         <div className="nav-left">

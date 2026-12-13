@@ -3,19 +3,12 @@ import { PROFILE } from "@/data/resume";
 import { useStore } from "@/store/useStore";
 import { Sparkles } from "lucide-react";
 import { TxOut } from "@/utils/transition";
+import { CustomCursor } from "./CustomCursor";
 
 export const Nav = () => {
   const [activeSection, setActiveSection] = useState("genesis");
-  const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
   const { viewMode } = useStore();
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -43,16 +36,13 @@ export const Nav = () => {
   return (
     <>
       {/* Original Custom Cursor */}
-      <div className="cursor" id="cursor" aria-hidden="true">
-        <div className="cursor-ring" id="cursorRing" style={{ left: `${mousePos.x}px`, top: `${mousePos.y}px`, borderColor: "#ff0000" }} />
-        <div className="cursor-dot" id="cursorDot" style={{ left: `${mousePos.x}px`, top: `${mousePos.y}px`, background: "#ff0000", boxShadow: "0 0 10px #ff0000, 0 0 20px rgba(255,0,0,0.3)" }} />
-      </div>
+      <CustomCursor />
 
       {/* Top Navbar - adjusted spacing to clear TV CRT bezel */}
-      <nav className="fixed top-[5vh] left-0 w-full px-[5vw] py-6 flex items-center justify-between z-[9000] text-white pointer-events-none">
+      <nav className="fixed top-[3vh] md:top-[5vh] left-0 w-full px-6 md:px-[5vw] py-4 md:py-6 flex items-center justify-between gap-3 z-[9000] text-white pointer-events-none">
         
         {/* Left: Handle */}
-        <div className="flex items-center gap-4 pointer-events-auto">
+        <div className="flex items-center gap-2 md:gap-4 pointer-events-auto min-w-0">
           <div 
             className="w-2 h-2 rounded-full" 
             style={{ 
@@ -61,13 +51,13 @@ export const Nav = () => {
               animation: "plasma-pulse 2s infinite" 
             }} 
           />
-          <span className="font-mono font-bold text-sm uppercase tracking-widest" style={{ color: activeColor, textShadow: `0 0 12px ${activeColor}` }}>
+          <span className="font-mono font-bold text-[11px] md:text-sm uppercase tracking-widest hidden min-[420px]:inline" style={{ color: activeColor, textShadow: `0 0 12px ${activeColor}` }}>
             {PROFILE.handle || PROFILE.name}
           </span>
         </div>
 
         {/* Right: Open to work + 9-dot menu */}
-        <div className="flex items-center gap-6 font-mono font-bold text-xs uppercase tracking-widest pointer-events-auto">
+        <div className="flex items-center gap-4 md:gap-6 font-mono font-bold text-[11px] md:text-xs uppercase tracking-wider md:tracking-widest pointer-events-auto whitespace-nowrap">
           <div className="hidden md:flex items-center gap-3">
             <span style={{ color: "#ff4444", fontWeight: "bold", textShadow: "0 0 10px rgba(255, 0, 0, 0.8)" }}>Status:</span>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">

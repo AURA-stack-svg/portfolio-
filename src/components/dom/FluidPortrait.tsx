@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { IS_TOUCH } from "@/utils/perf";
 
 export const FluidPortrait = ({ nameContainerRef }: { nameContainerRef?: React.RefObject<HTMLDivElement> }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -14,14 +15,18 @@ export const FluidPortrait = ({ nameContainerRef }: { nameContainerRef?: React.R
   const rafRef = useRef<number>();
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
+    // Parallax follows a real mouse only. On phones a tap would make the
+    // portrait jump ~900px sideways, so it stays centred there.
+    if (IS_TOUCH) return;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       mousePos.current = {
         x: e.clientX / window.innerWidth,
         y: e.clientY / window.innerHeight,
       };
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
   // Main render loop
@@ -32,24 +37,38 @@ export const FluidPortrait = ({ nameContainerRef }: { nameContainerRef?: React.R
     if (!canvas || !ctx || !illus) return;
 
     let lastTime = performance.now();
+    let wasActive = true;
+    let parallaxSettled = false;
 
     const draw = (t: number) => {
       rafRef.current = requestAnimationFrame(draw);
+      if (document.hidden) return;
       const dt = (t - lastTime) / 1000;
       lastTime = t;
       timeRef.current += dt;
-      const time = timeRef.current;
 
       // Smooth mouse
-      mouseSmooth.current.x += (mousePos.current.x - mouseSmooth.current.x) * 0.08;
-      mouseSmooth.current.y += (mousePos.current.y - mouseSmooth.current.y) * 0.08;
+      const ddx = mousePos.current.x - mouseSmooth.current.x;
+      const ddy = mousePos.current.y - mouseSmooth.current.y;
+      mouseSmooth.current.x += ddx * 0.08;
+      mouseSmooth.current.y += ddy * 0.08;
+      const moving = Math.abs(ddx) > 0.0005 || Math.abs(ddy) > 0.0005;
 
-      // Match canvas size to container
+      // Skip all work when nothing changes: fluid asleep + mouse settled.
+      const sim = (window as any).FluidSim;
+      const fluidActive = !sim || typeof sim.isActive !== "function" || sim.isActive();
+      if (!fluidActive && !wasActive && !moving && parallaxSettled) return;
+      wasActive = fluidActive;
+      parallaxSettled = !moving;
+
+      // Match canvas size to container (integer sizes — comparing against
+      // fractional rect sizes used to reallocate the canvas EVERY frame)
       const rect = containerRef.current?.getBoundingClientRect();
       if (!rect) return;
-      if (canvas.width !== rect.width || canvas.height !== rect.height) {
-        canvas.width = rect.width;
-        canvas.height = rect.height;
+      const tw = Math.round(rect.width), th = Math.round(rect.height);
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
       }
       
       const cw = canvas.width;

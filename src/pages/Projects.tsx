@@ -6,6 +6,7 @@ import { FloatingAI } from "@/components/dom/FloatingAI";
 import { PROFILE, PROJECTS } from "@/data/resume";
 import { GalektoAboutCSS } from "./AboutCSS";
 import { initFluidText, applyFluidTextMask } from "@/utils/fluidMask";
+import { onPointerMove, IS_TOUCH } from "@/utils/perf";
 
 const Projects = () => {
   const [bgStr] = useState("#ef4444");
@@ -77,30 +78,31 @@ const Projects = () => {
     };
     loop();
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMove = (cx: number, cy: number, isStart: boolean) => {
+      if (isStart) { prevMouseRef.current = { x: cx, y: cy }; return; }
       // Update cursor dot
       if (cursorDotRef.current) {
-        cursorDotRef.current.style.left = e.clientX + 'px';
-        cursorDotRef.current.style.top = e.clientY + 'px';
+        cursorDotRef.current.style.left = cx + 'px';
+        cursorDotRef.current.style.top = cy + 'px';
       }
 
       if ((window as any).FluidSim) {
         if (!prevMouseRef.current) {
-          prevMouseRef.current = { x: e.clientX, y: e.clientY };
+          prevMouseRef.current = { x: cx, y: cy };
           return;
         }
         
-        const dx = ((e.clientX - prevMouseRef.current.x) / window.innerWidth) * 0.6;
-        const dy = ((e.clientY - prevMouseRef.current.y) / window.innerHeight) * 0.6;
+        const dx = ((cx - prevMouseRef.current.x) / window.innerWidth) * 0.6;
+        const dy = ((cy - prevMouseRef.current.y) / window.innerHeight) * 0.6;
         (window as any).FluidSim.splat(
-          e.clientX, e.clientY, dx, dy
+          cx, cy, dx, dy
         );
       }
-      prevMouseRef.current = { x: e.clientX, y: e.clientY };
+      prevMouseRef.current = { x: cx, y: cy };
     };
-    window.addEventListener("mousemove", handleMouseMove);
+    const offMove = onPointerMove(handleMove);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
+      offMove();
       cancelAnimationFrame(rafId);
     };
   }, []);
@@ -163,12 +165,14 @@ const Projects = () => {
                 className="project-row group" 
                 key={p.id}
                 onMouseEnter={() => {
-                  setHoveredProject(p);
-                  hoveredProjectRef.current = true;
+                  // Floating preview follows the mouse — pointless (and gets stuck) on touch screens
+                  if (IS_TOUCH) return;
                   if (hoverContainerRef.current && prevMouseRef.current && !hoveredProjectRef.current) {
                      // Snap to position on first hover to prevent flying across screen
                      hoverImgPosRef.current = { ...prevMouseRef.current };
                   }
+                  setHoveredProject(p);
+                  hoveredProjectRef.current = true;
                 }}
                 onMouseLeave={() => {
                   setHoveredProject(null);

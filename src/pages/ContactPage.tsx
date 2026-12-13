@@ -8,6 +8,7 @@ import { PROFILE } from "@/data/resume";
 import { ContactCSS } from "./ContactCSS";
 import { Github, Linkedin, Mail, FileText, ArrowUpRight } from "lucide-react";
 import { initFluidText, applyFluidTextMask } from "@/utils/fluidMask";
+import { onPointerMove } from "@/utils/perf";
 
 // Helper hook for magnetic buttons
 function useMagneticButton<T extends HTMLElement = HTMLAnchorElement>() {
@@ -104,25 +105,26 @@ const ContactPage = () => {
     };
     loop();
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMove = (cx: number, cy: number, isStart: boolean) => {
+      if (isStart) { prevMouseRef.current = { x: cx, y: cy }; return; }
       // Update cursor dot
       if (cursorDotRef.current) {
-        cursorDotRef.current.style.left = e.clientX + 'px';
-        cursorDotRef.current.style.top = e.clientY + 'px';
+        cursorDotRef.current.style.left = cx + 'px';
+        cursorDotRef.current.style.top = cy + 'px';
       }
 
       if ((window as any).FluidSim) {
         if (!prevMouseRef.current) {
-          prevMouseRef.current = { x: e.clientX, y: e.clientY };
+          prevMouseRef.current = { x: cx, y: cy };
           return;
         }
 
-        const dx = ((e.clientX - prevMouseRef.current.x) / window.innerWidth) * 0.6;
-        const dy = ((e.clientY - prevMouseRef.current.y) / window.innerHeight) * 0.6;
+        const dx = ((cx - prevMouseRef.current.x) / window.innerWidth) * 0.6;
+        const dy = ((cy - prevMouseRef.current.y) / window.innerHeight) * 0.6;
         
         // Subtler colors that don't overpower the cartoonish aesthetic
-        const pctX = e.clientX / window.innerWidth;
-        const pctY = e.clientY / window.innerHeight;
+        const pctX = cx / window.innerWidth;
+        const pctY = cy / window.innerHeight;
         // Blend from soft cyan to soft violet to soft amber
         const r = 0.3 + (pctX * 0.3) + (pctY * 0.3);
         const g = 0.5 - (pctX * 0.2);
@@ -131,14 +133,14 @@ const ContactPage = () => {
         const color = { r, g, b };
         
         (window as any).FluidSim.splat(
-          e.clientX, e.clientY, dx, dy, color
+          cx, cy, dx, dy, color
         );
       }
-      prevMouseRef.current = { x: e.clientX, y: e.clientY };
+      prevMouseRef.current = { x: cx, y: cy };
     };
-    window.addEventListener("mousemove", handleMouseMove);
+    const offMove = onPointerMove(handleMove);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
+      offMove();
       cancelAnimationFrame(rafId);
     };
   }, []);

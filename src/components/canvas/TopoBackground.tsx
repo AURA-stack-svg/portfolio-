@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { IS_LOW_POWER } from "@/utils/perf";
 
 /**
  * TopoBackground — Animated topographic contour lines
@@ -20,13 +21,27 @@ export const TopoBackground = () => {
     if (!ctx) return;
 
     const isMobile = window.innerWidth < 768;
+    // The contours drift very slowly, so 20–30 fps looks identical to 60 fps
+    // while costing half the CPU (this loop was a big source of lag).
+    const FRAME_MS = 1000 / (IS_LOW_POWER ? 15 : 30);
+    let lastDraw = -Infinity;
+    let visible = true;
 
     const resize = () => {
-      canvas.width  = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const w = window.innerWidth, h = window.innerHeight;
+      // Ignore tiny height changes from the mobile URL bar
+      if (canvas.width === w && Math.abs(canvas.height - h) < 120) return;
+      canvas.width  = w;
+      canvas.height = h;
+      lastDraw = -Infinity; // redraw right away
     };
-    resize();
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
     window.addEventListener("resize", resize);
+
+    // Pause when scrolled out of view
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 });
+    if (canvas.parentElement) io.observe(canvas.parentElement);
 
     // Peak data: [normalX, normalY, sigmaX, sigmaY, amplitude]
     const PEAKS = [
@@ -42,7 +57,11 @@ export const TopoBackground = () => {
     ];
 
     const draw = (now: number) => {
-      const dt = Math.min((now - lastRef.current) / 1000, 0.05);
+      rafRef.current = requestAnimationFrame(draw);
+      if (document.hidden || !visible) { lastRef.current = now; return; }
+      if (now - lastDraw < FRAME_MS) return;
+      lastDraw = now;
+      const dt = Math.min((now - lastRef.current) / 1000, 0.1);
       lastRef.current = now;
       bgTimeRef.current += dt;
       const t = bgTimeRef.current;
@@ -132,12 +151,7 @@ export const TopoBackground = () => {
           }
         }
         ctx.stroke();
-
-        // On mobile, draw once and stop
-        if (isMobile) return;
       }
-
-      rafRef.current = requestAnimationFrame(draw);
     };
 
     lastRef.current = performance.now();
@@ -146,6 +160,7 @@ export const TopoBackground = () => {
     return () => {
       cancelAnimationFrame(rafRef.current);
       window.removeEventListener("resize", resize);
+      io.disconnect();
     };
   }, []);
 

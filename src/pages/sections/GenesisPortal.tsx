@@ -3,6 +3,7 @@ import { PROFILE, EDUCATION } from "@/data/resume";
 import { ArrowDown, Github, Linkedin, Download } from "lucide-react";
 import { FluidPortrait } from "../../components/dom/FluidPortrait";
 import { TopoBackground } from "../../components/canvas/TopoBackground";
+import { onPointerMove, IS_TOUCH } from "@/utils/perf";
 
 /* ═══════════════════════════════════════════════════════════
    SLOT MACHINE NAME — exact port of galekto.com/main.js
@@ -12,7 +13,10 @@ const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 // galekto exact: --name-fs: clamp(110px, 15vw, 220px)
 function getSlotFontSize() {
-  return Math.min(Math.max(110, window.innerWidth * 0.15), 220);
+  const w = window.innerWidth;
+  // Phones: scale with width so "KHARAT" fits a 360px screen
+  if (w < 768) return Math.min(Math.max(64, w * 0.24), 150);
+  return Math.min(Math.max(110, w * 0.15), 220);
 }
 
 // Measure char width exactly the same way galekto does (getCharWidth)
@@ -148,7 +152,13 @@ const SlotMachineName = ({ name, animate }: { name: string; animate: boolean }) 
   const [fontSize, setFontSize] = useState(getSlotFontSize);
 
   useEffect(() => {
-    const onResize = () => setFontSize(getSlotFontSize());
+    // Mobile URL bar fires resize constantly — only react to width changes
+    let lastW = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      setFontSize(getSlotFontSize());
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -221,10 +231,23 @@ export const GenesisPortal = () => {
 
   useEffect(() => {
     const prevMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    const onMove = (e: MouseEvent) => {
+    const [first, last] = PROFILE.name.toUpperCase().split(" ");
+    const onMove = (cx: number, cy: number, isStart: boolean) => {
+      const e = { clientX: cx, clientY: cy };
+      if (isStart) { prevMouse.x = cx; prevMouse.y = cy; }
       const isRight = e.clientX > window.innerWidth / 2;
-      setCurrentName(isRight ? PROFILE.name.split(" ")[0].toUpperCase() : PROFILE.name.split(" ")[1].toUpperCase());
-      
+      setCurrentName(isRight ? first : last);
+      if (IS_TOUCH) {
+        // side-label hover states are desktop-only
+        if ((window as any).FluidSim) {
+          const dx = (e.clientX - prevMouse.x) / window.innerWidth;
+          const dy = (e.clientY - prevMouse.y) / window.innerHeight;
+          (window as any).FluidSim.splat(e.clientX, e.clientY, dx, dy);
+        }
+        prevMouse.x = e.clientX; prevMouse.y = e.clientY;
+        return;
+      }
+
       const threshold = window.innerWidth * 0.3; // 30% from the edge
       if (e.clientX < threshold) {
         document.body.classList.add("cursor-near-left");
@@ -245,9 +268,9 @@ export const GenesisPortal = () => {
       prevMouse.x = e.clientX;
       prevMouse.y = e.clientY;
     };
-    window.addEventListener("mousemove", onMove);
+    const off = onPointerMove(onMove);
     return () => {
-      window.removeEventListener("mousemove", onMove);
+      off();
       document.body.classList.remove("cursor-near-left", "cursor-near-right");
     };
   }, []);

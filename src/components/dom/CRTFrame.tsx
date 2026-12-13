@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from "react";
+import { startGrain, IS_LOW_POWER } from "@/utils/perf";
 
 /**
  * CRTFrame — exact port of galekto's page TV overlay
@@ -81,17 +82,32 @@ export const CRTFrame = () => {
     });
 
     let timer: number;
-    const onResize = () => { cancelAnimationFrame(timer); timer = requestAnimationFrame(applyShape); };
+    let lastW = 0, lastH = 0;
+    const onResize = () => {
+      cancelAnimationFrame(timer);
+      timer = requestAnimationFrame(() => {
+        // Only rebuild the clip-path when the size really changed (mobile
+        // browsers fire resize constantly while the URL bar slides).
+        const W = window.innerWidth, H = window.innerHeight;
+        if (W === lastW && Math.abs(H - lastH) < 2) return;
+        lastW = W; lastH = H;
+        applyShape();
+      });
+    };
     window.addEventListener("resize", onResize);
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", onResize);
-      window.visualViewport.addEventListener("scroll", onResize);
-    }
-    return () => { window.removeEventListener("resize", onResize); };
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(timer);
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+      timers.forEach(clearTimeout);
+    };
   }, []);
 
   /* ── initScanners — exact tv-overlay.js lines 113-157 ── */
+  const timers: number[] = [];
   function initScanners() {
+    if (IS_LOW_POWER) return; // blend-mode sweeps are expensive on weak GPUs
     const container = document.querySelector(".page-scanner-lines");
     if (!container) return;
     const spans = Array.from(container.querySelectorAll("span")) as HTMLElement[];
@@ -106,7 +122,7 @@ export const CRTFrame = () => {
 
     function randomizeCount() {
       if (spans[2]) spans[2].style.visibility = Math.random() > 0.45 ? "visible" : "hidden";
-      setTimeout(randomizeCount, 10000 + Math.random() * 12000);
+      timers.push(window.setTimeout(randomizeCount, 10000 + Math.random() * 12000));
     }
 
     function triggerGroupBurst() {
@@ -119,38 +135,20 @@ export const CRTFrame = () => {
           }, offsetS * 1000);
         })(spans[i], i * 0.07);
       }
-      setTimeout(triggerGroupBurst, 14000 + Math.random() * 16000);
+      timers.push(window.setTimeout(triggerGroupBurst, 14000 + Math.random() * 16000));
     }
 
     // Stagger initial so they don't all sweep at once
     spans.forEach((span, i) => restartFromTop(span, i * 0.25));
-    setTimeout(randomizeCount,    2000 + Math.random() * 3000);
-    setTimeout(triggerGroupBurst, 7000 + Math.random() * 8000);
+    timers.push(window.setTimeout(randomizeCount,    2000 + Math.random() * 3000));
+    timers.push(window.setTimeout(triggerGroupBurst, 7000 + Math.random() * 8000));
   }
 
   /* ── Page grain canvas (exact initPageGrain from tv-overlay.js) ── */
   useEffect(() => {
     const canvas = grainRef.current;
     if (!canvas) return;
-    const W = 800, H = 600;
-    canvas.width = W; canvas.height = H;
-    const ctx  = canvas.getContext("2d")!;
-    const img  = ctx.createImageData(W, H);
-    const data = img.data;
-    let tick = 0, raf: number;
-    function draw() {
-      tick++;
-      if (tick % 2 === 0) {
-        for (let i = 0; i < data.length; i += 4) {
-          const v = (Math.random() * 255) | 0;
-          data[i] = data[i+1] = data[i+2] = v; data[i+3] = 255;
-        }
-        ctx.putImageData(img, 0, 0);
-      }
-      raf = requestAnimationFrame(draw);
-    }
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    return startGrain(canvas);
   }, []);
 
   return (
@@ -159,7 +157,7 @@ export const CRTFrame = () => {
       <div className="page-tv-overlay" aria-hidden="true">
         <div className="page-scanlines" />
         <canvas ref={grainRef} className="page-grain-canvas" />
-        <div className="page-scanner-lines">
+        <div className="page-scanner-lines" style={IS_LOW_POWER ? { display: "none" } : undefined}>
           <span style={{ "--dur": "10s", "--op": "0.10" } as React.CSSProperties} />
           <span style={{ "--dur": "13s", "--op": "0.07" } as React.CSSProperties} />
           <span style={{ "--dur": "17s", "--op": "0.04" } as React.CSSProperties} />

@@ -21,6 +21,23 @@
     SPLAT_FORCE         : 6000,
   };
   // Allow per-page overrides (set window.FluidSimOverride before loading fluid.js)
+  // Lighter simulation on phones / weak machines (big win on non-Apple laptops)
+  var _lowPower = (function(){
+    try {
+      var touch = window.matchMedia('(hover: none)').matches || window.matchMedia('(pointer: coarse)').matches;
+      var cores = navigator.hardwareConcurrency || 8;
+      var mem   = navigator.deviceMemory || 8;
+      return touch || cores <= 4 || mem <= 4;
+    } catch (e) { return false; }
+  })();
+  if (_lowPower) {
+    CFG.SIM_RESOLUTION = 96;
+    CFG.DYE_RESOLUTION = 256;
+    CFG.PRESSURE_ITERATIONS = 10;
+  }
+  // Stop simulating this long after the last splat (fluid has faded by then)
+  var IDLE_MS = 6000;
+  var _lastSplat = 0;
   var _over = window.FluidSimOverride;
   if (_over) { Object.keys(_over).forEach(function(k){ if(Object.prototype.hasOwnProperty.call(CFG,k)) CFG[k]=_over[k]; }); }
   window.FluidSimConfig = CFG;
@@ -402,7 +419,9 @@
 
   function resizeCanvas() {
     var w = window.innerWidth, h = window.innerHeight;
-    if (canvas.width !== w || canvas.height !== h) {
+    // Ignore small height changes (mobile URL bar show/hide) — re-allocating
+    // every framebuffer there wipes the fluid and causes a visible hitch.
+    if (canvas.width !== w || Math.abs(canvas.height - h) > 120 || canvas.height === 0) {
       canvas.width = w; canvas.height = h;
       initFramebuffers();
     }
@@ -524,17 +543,27 @@
     var now = Date.now();
     var dt  = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
+    if (document.hidden) { _rafId = requestAnimationFrame(update); return; }
     resizeCanvas();
     step(dt);
     render();
+    if (now - _lastSplat > IDLE_MS) { _rafId = null; return; } // sleep until next splat
     _rafId = requestAnimationFrame(update);
+  }
+  function wake() {
+    _lastSplat = Date.now();
+    if (_rafId === null && gl) { lastTime = Date.now(); _rafId = requestAnimationFrame(update); }
   }
 
   /* ── PUBLIC API ── */
   var _readPixelBuf = new Uint8Array(4);
   window.FluidSim = {
     init: start,
+    isActive: function () { return _rafId !== null; },
+    lastSplat: function () { return _lastSplat; },
     splat: function (x, y, dx, dy, color) {
+      if (!gl || !programs.splat) return;
+      wake();
       var c = color || { r: 0.76, g: 0.76, b: 0.76 };
       gl.disable(gl.BLEND);
       doSplat(x, y, dx * CFG.SPLAT_FORCE, dy * CFG.SPLAT_FORCE, c);
@@ -549,6 +578,7 @@
     // Read a screen region in ONE gl.readPixels call.
     // Returns Uint8Array (RGBA), rows are bottom-to-top (WebGL y-flip).
     getRegionPixels: function (screenX, screenY, w, h) {
+      if (!gl) return null;
       var glX = Math.round(screenX);
       var glY = Math.round(canvas.height - screenY - h);
       var safeX = Math.max(0, glX);
@@ -567,6 +597,7 @@
         bgImageTex = null;
         return;
       }
+      if (!gl) return;
       var img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = function () {
@@ -612,12 +643,19 @@
   /* ── AUTO-START ── */
   function start() {
     if (_rafId !== null) cancelAnimationFrame(_rafId);
-    if (!setupWebGL()) return;
-    initPrograms();
-    initFramebuffers();
-    resizeCanvas();
-    /* Image loading deferred to Sanity fetch in main.js — no default load */
-    _rafId = requestAnimationFrame(update);
+    _rafId = null;
+    if (!setupWebGL()) { gl = null; return; }
+    try {
+      initPrograms();
+      initFramebuffers();
+      resizeCanvas();
+    } catch (e) {
+      console.warn('[FluidSim] disabled:', e);
+      gl = null;
+      return;
+    }
+    _rafId = null;
+    wake();
   }
 
 
