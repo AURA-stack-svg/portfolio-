@@ -597,10 +597,12 @@
         bgImageTex = null;
         return;
       }
-      if (!gl) return;
+      // NOTE: pages call this BEFORE init(), so gl may not exist yet —
+      // only touch gl once the image has loaded (by then init has run).
       var img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = function () {
+        if (!gl) return;
         bgImageAspect = img.naturalWidth / img.naturalHeight;
         var tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
